@@ -16,6 +16,7 @@
 import { createQwikCity } from "@builder.io/qwik-city/middleware/cloudflare-pages";
 import qwikCityPlan from "@qwik-city-plan";
 import render from "./entry.ssr";
+import { withMaintenanceGate } from "./lib/maintenance/gate";
 
 // No `declare global { type QwikCityPlatform = ... }` here: entry.vercel-edge.tsx
 // already declares it (as `PlatformVercel`), and TypeScript checks both entry
@@ -24,4 +25,9 @@ import render from "./entry.ssr";
 
 // The generated `dist/_worker.js` does `import { fetch } from "./entry.cloudflare-pages"`,
 // so this must be a named export (unlike the Vercel Edge entry's default export).
-export const fetch = createQwikCity({ render, qwikCityPlan });
+const qwikFetch = createQwikCity({ render, qwikCityPlan });
+
+export const fetch: typeof qwikFetch = (request, env, ctx) =>
+  withMaintenanceGate(request, env as unknown as Env, () =>
+    qwikFetch(request, env, ctx),
+  );

@@ -1,5 +1,5 @@
 import { component$, Slot } from '@builder.io/qwik';
-import { routeLoader$, routeAction$, zod$, z } from '@builder.io/qwik-city';
+import { routeLoader$, routeAction$, useLocation, zod$, z } from '@builder.io/qwik-city';
 import { Navbar, type SocialNetwork } from '~/components/landing/navbar/navbar';
 import { Footer } from '~/components/landing/footer/footer';
 import { WhatsAppButton } from '~/components/ui/whatsapp-button';
@@ -111,6 +111,11 @@ interface LayoutProps {
 
 export default component$<LayoutProps>(() => {
     const globalConfig = useGlobalConfig();
+    const location = useLocation();
+
+    // El panel tiene su propio encabezado, que el menú público tapaba.
+    if (location.url.pathname.startsWith('/admin')) return <Slot />;
+
     const config = globalConfig.value;
     const primaryColor = config?.primary_color || '#0ea5e9';
 

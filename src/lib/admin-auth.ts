@@ -1,6 +1,9 @@
 import type { RequestEventBase, RequestEventCommon } from "@builder.io/qwik-city";
 
 export const SESSION_COOKIE = "admin_session";
+// Todo el sitio, y no sólo /admin: con el modo mantenimiento activo la entrada del
+// Worker necesita reconocer la sesión en las páginas públicas.
+const SESSION_PATH = "/";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 const encoder = new TextEncoder();
@@ -77,17 +80,20 @@ export function setAdminSessionCookie(requestEvent: RequestEventBase, token: str
     httpOnly: true,
     secure: true,
     sameSite: "lax",
-    path: "/admin",
+    path: SESSION_PATH,
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
 }
 
 export function clearAdminSessionCookie(requestEvent: RequestEventBase): void {
-  requestEvent.cookie.set(SESSION_COOKIE, "", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "lax",
-    path: "/admin",
-    maxAge: 0,
-  });
+  // Las sesiones iniciadas antes de este cambio tienen la cookie en /admin.
+  for (const path of [SESSION_PATH, "/admin"]) {
+    requestEvent.cookie.append(SESSION_COOKIE, "", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path,
+      maxAge: 0,
+    });
+  }
 }

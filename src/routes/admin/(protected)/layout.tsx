@@ -1,10 +1,12 @@
 import { component$, Slot } from "@builder.io/qwik";
-import { Link, routeAction$, routeLoader$ } from "@builder.io/qwik-city";
+import { Link, routeAction$, type RequestHandler } from "@builder.io/qwik-city";
 import { clearAdminSessionCookie, requireAdminSession } from "~/lib/admin-auth";
 
-export const useAdminGuard = routeLoader$(async (requestEvent) => {
+// En onRequest y no en un loader: Qwik ejecuta las acciones antes que los
+// loaders, y guardar quedaría abierto sin sesión.
+export const onRequest: RequestHandler = async (requestEvent) => {
   await requireAdminSession(requestEvent);
-});
+};
 
 export const useLogout = routeAction$(async (_data, requestEvent) => {
   clearAdminSessionCookie(requestEvent);
@@ -12,7 +14,6 @@ export const useLogout = routeAction$(async (_data, requestEvent) => {
 });
 
 export default component$(() => {
-  useAdminGuard();
   const logoutAction = useLogout();
 
   return (
@@ -23,6 +24,9 @@ export default component$(() => {
             Enlace en Salud · Admin
           </Link>
           <div class="flex items-center gap-4">
+            <Link href="/admin/mantenimiento" class="text-sm text-muted-foreground hover:text-primary">
+              Mantenimiento
+            </Link>
             <Link href="/" target="_blank" class="text-sm text-muted-foreground hover:text-primary">
               Ver sitio
             </Link>
