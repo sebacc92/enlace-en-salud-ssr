@@ -3,6 +3,8 @@
   "name": "enlace-en-salud",
   "main": "./dist/_worker.js",
   "account_id": "bcbac71e966ee9b5a273922d06ac70f5",
+  // Las versiones viejas no deben quedar accesibles: usan la misma base de datos.
+  "preview_urls": false,
   "compatibility_date": "2026-09-13",
   "workers_dev": true,
   "assets": {
